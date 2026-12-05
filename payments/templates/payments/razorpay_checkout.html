@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Pay | GoFoodX{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <div class="card shadow-lg p-5">
+            <h2 class="mb-3">💳 Redirecting to Razorpay…</h2>
+            <p class="text-muted">Order {{ order.order_number }} — Total ₹{{ order.total_price }}</p>
+            <button id="rzp-button" class="btn btn-warning w-100">Pay ₹{{ order.total_price }}</button>
+        </div>
+    </div>
+</div>
+
+<form id="rzp-callback-form" method="post" action="{% url 'payments:razorpay_callback' %}" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="order_id" value="{{ order.pk }}">
+    <input type="hidden" name="razorpay_order_id" id="id_razorpay_order_id">
+    <input type="hidden" name="razorpay_payment_id" id="id_razorpay_payment_id">
+    <input type="hidden" name="razorpay_signature" id="id_razorpay_signature">
+</form>
+{% endblock %}
+
+{% block script %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    const options = {
+        key: "{{ razorpay_key_id }}",
+        amount: "{{ amount_paise }}",
+        currency: "INR",
+        name: "GoFoodX",
+        description: "Order {{ order.order_number }}",
+        order_id: "{{ razorpay_order_id }}",
+        handler: function (response) {
+            document.getElementById('id_razorpay_order_id').value = response.razorpay_order_id;
+            document.getElementById('id_razorpay_payment_id').value = response.razorpay_payment_id;
+            document.getElementById('id_razorpay_signature').value = response.razorpay_signature;
+            document.getElementById('rzp-callback-form').submit();
+        },
+        modal: {
+            ondismiss: function () {
+                window.location.href = "{% url 'payments:payment_cancelled' order.pk %}";
+            }
+        },
+        prefill: {
+            name: "{{ order.user.first_name }}",
+            email: "{{ order.user.email }}"
+        },
+        theme: { color: "#e67e22" }
+    };
+    const rzp = new Razorpay(options);
+    document.getElementById('rzp-button').addEventListener('click', function () {
+        rzp.open();
+    });
+    // Auto-open on page load for a smoother flow.
+    window.addEventListener('load', function () { rzp.open(); });
+</script>
+{% endblock %}

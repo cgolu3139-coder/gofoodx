@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}My Cart | GoFoodX{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">🛒 My Cart</h1>
+
+<div class="row">
+    <div class="col-lg-8">
+        {% for cart_item in cart.items.all %}
+        <div class="card shadow-sm mb-3 cart-item">
+            <div class="row g-0 align-items-center p-3">
+                <div class="col-3 col-md-2">
+                    {% if cart_item.menu_item.image %}
+                        <img src="{{ cart_item.menu_item.image.url }}" class="img-fluid rounded">
+                    {% else %}
+                        <div class="bg-light rounded" style="height:70px;"></div>
+                    {% endif %}
+                </div>
+                <div class="col-5 col-md-6">
+                    <h5 class="mb-1">{{ cart_item.menu_item.name }}</h5>
+                    <p class="text-muted small mb-0">₹{{ cart_item.menu_item.price }} each</p>
+                    {% if cart_item.special_instructions %}
+                        <p class="text-muted small mb-0">Note: {{ cart_item.special_instructions }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-4 col-md-4 text-end">
+                    <form method="post" action="{% url 'cart:update_quantity' cart_item.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button name="action" value="decrease" class="btn btn-sm btn-outline-danger">-</button>
+                        <span class="mx-2 fw-bold">{{ cart_item.quantity }}</span>
+                        <button name="action" value="increase" class="btn btn-sm btn-outline-success">+</button>
+                    </form>
+                    <div class="mt-2">
+                        <strong>₹{{ cart_item.line_total }}</strong>
+                        <form method="post" action="{% url 'cart:remove_item' cart_item.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-link text-danger">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center p-5 bg-white rounded shadow-sm">
+            <h4>Your cart is empty 🛒</h4>
+            <p class="text-muted">Add some delicious food from our menu.</p>
+            <a href="{% url 'menu:menu_list' %}" class="btn btn-warning mt-2">Browse Menu</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm p-4">
+            <h4 class="mb-3">Order Summary</h4>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Subtotal</span><strong>₹{{ cart.subtotal }}</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Delivery Charge</span><strong>₹{{ delivery_fee }}</strong>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between mb-4">
+                <h5>Total</h5><h5>₹{{ total }}</h5>
+            </div>
+            {% if cart.items.exists %}
+            <a href="{% url 'orders:checkout' %}" class="btn btn-warning w-100">Proceed To Checkout</a>
+            {% else %}
+            <button class="btn btn-warning w-100" disabled>Proceed To Checkout</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics Dashboard | GoFoodX{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">📊 Analytics Dashboard</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card shadow-sm p-3 text-center">
+            <div class="text-muted small">Total Revenue (Paid)</div>
+            <h3 class="mb-0">₹{{ total_revenue }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card shadow-sm p-3 text-center">
+            <div class="text-muted small">Total Orders</div>
+            <h3 class="mb-0">{{ total_orders }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card shadow-sm p-3 text-center">
+            <div class="text-muted small">Unique Customers</div>
+            <h3 class="mb-0">{{ total_customers }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card shadow-sm p-3 text-center">
+            <div class="text-muted small">Pending Online Payments</div>
+            <h3 class="mb-0">{{ pending_online_payments }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4 h-100">
+            <h5 class="mb-3">Orders by Status</h5>
+            {% for row in orders_by_status %}
+            <div class="mb-2">
+                <div class="d-flex justify-content-between small">
+                    <span>{{ row.label }}</span><span>{{ row.count }}</span>
+                </div>
+                <div class="progress" style="height:8px;">
+                    <div class="progress-bar bg-warning" style="width: {% widthratio row.count total_orders 100 %}%;"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">No orders yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4 h-100">
+            <h5 class="mb-3">Top-Selling Items</h5>
+            {% for item in top_items %}
+            <div class="mb-2">
+                <div class="d-flex justify-content-between small">
+                    <span>{{ item.item_name }}</span><span>{{ item.qty }} sold · ₹{{ item.revenue }}</span>
+                </div>
+                <div class="progress" style="height:8px;">
+                    <div class="progress-bar bg-success" style="width: {% widthratio item.qty max_qty 100 %}%;"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">No sales yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm p-4 h-100">
+            <h5 class="mb-3">Revenue — Last 7 Days</h5>
+            {% for day in daily_revenue %}
+            <div class="mb-2">
+                <div class="d-flex justify-content-between small">
+                    <span>{{ day.day|date:"D, d M" }}</span><span>₹{{ day.total }}</span>
+                </div>
+                <div class="progress" style="height:8px;">
+                    <div class="progress-bar bg-info" style="width: {% widthratio day.total max_daily 100 %}%;"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">No paid orders in the last 7 days.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm p-4 h-100">
+            <h5 class="mb-3">Top Coupons</h5>
+            <table class="table table-sm">
+                <thead><tr><th>Code</th><th>Uses</th></tr></thead>
+                <tbody>
+                {% for coupon in top_coupons %}
+                    <tr><td>{{ coupon.code }}</td><td>{{ coupon.used_count }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="2" class="text-muted">No coupons used yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Kitchen Dashboard | GoFoodX{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">🍳 Kitchen Dashboard</h1>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm p-3 h-100">
+            <h5 class="mb-3">New Orders <span class="badge bg-secondary">{{ new_orders|length }}</span></h5>
+            {% for order in new_orders %}
+            <div class="border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ order.order_number }}</strong>
+                    <span class="text-muted small">{{ order.created_at|date:"H:i" }}</span>
+                </div>
+                <ul class="small mb-2 ps-3">
+                    {% for item in order.items.all %}
+                    <li>{{ item.quantity }} &times; {{ item.item_name }}{% if item.special_instructions %} — <em>{{ item.special_instructions }}</em>{% endif %}</li>
+                    {% endfor %}
+                </ul>
+                <form method="post" action="{% url 'kitchen:start_preparing' order.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-warning w-100">Start Preparing</button>
+                </form>
+            </div>
+            {% empty %}
+            <p class="text-muted">No new orders right now.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm p-3 h-100">
+            <h5 class="mb-3">Preparing <span class="badge bg-info text-dark">{{ preparing_orders|length }}</span></h5>
+            {% for order in preparing_orders %}
+            <div class="border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ order.order_number }}</strong>
+                    <span class="text-muted small">{{ order.created_at|date:"H:i" }}</span>
+                </div>
+                <ul class="small mb-2 ps-3">
+                    {% for item in order.items.all %}
+                    <li>{{ item.quantity }} &times; {{ item.item_name }}{% if item.special_instructions %} — <em>{{ item.special_instructions }}</em>{% endif %}</li>
+                    {% endfor %}
+                </ul>
+                <form method="post" action="{% url 'kitchen:mark_ready' order.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-success w-100">Mark Ready</button>
+                </form>
+            </div>
+            {% empty %}
+            <p class="text-muted">Nothing being prepared right now.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm p-3 h-100">
+            <h5 class="mb-3">Ready for Pickup <span class="badge bg-success">{{ ready_orders|length }}</span></h5>
+            {% for order in ready_orders %}
+            <div class="border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ order.order_number }}</strong>
+                    <span class="text-muted small">{{ order.created_at|date:"H:i" }}</span>
+                </div>
+                <p class="small text-muted mb-0">
+                    {% if order.assigned_delivery %}
+                        Picked up by {{ order.assigned_delivery.user.first_name|default:order.assigned_delivery.user.username }}
+                    {% else %}
+                        Waiting for a delivery rider to accept it
+                    {% endif %}
+                </p>
+            </div>
+            {% empty %}
+            <p class="text-muted">Nothing ready yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

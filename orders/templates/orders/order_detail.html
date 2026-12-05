@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_number }} | GoFoodX{% endblock %}
+
+{% block content %}
+<h1 class="mb-1">Order {{ order.order_number }}</h1>
+<p class="text-muted">Placed on {{ order.created_at|date:"d M Y, H:i" }}</p>
+
+{% if order.estimated_delivery_time and order.status != 'delivered' and order.status != 'cancelled' %}
+<p class="text-muted">🕒 Estimated delivery by <strong>{{ order.estimated_delivery_time|date:"H:i, d M" }}</strong></p>
+{% endif %}
+
+{% if order.status == 'received' %}
+<div class="mb-3">
+    <form method="post" action="{% url 'orders:cancel_order' order.order_number %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel Order</button>
+    </form>
+</div>
+{% endif %}
+
+{% if order.payment_method == 'online' and order.payment_status == 'pending' %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <span>Payment is still pending for this order.</span>
+    <span>
+        <a href="{% url 'payments:start_payment' order.pk %}" class="btn btn-sm btn-warning">Pay Now</a>
+        <a href="{% url 'payments:pay_cash_instead' order.pk %}" class="btn btn-sm btn-outline-secondary">Switch to Cash</a>
+    </span>
+</div>
+{% endif %}
+
+<!-- Status Timeline -->
+<div class="card shadow-sm p-4 mb-4">
+    <div class="d-flex">
+        {% for key, label, is_complete, is_current in order.status_steps %}
+        <div class="status-step {% if is_complete %}complete{% endif %} {% if is_current %}current{% endif %}">
+            {% if not forloop.first %}<div class="status-line"></div>{% endif %}
+            <div class="dot">{% if is_complete %}✓{% else %}{{ forloop.counter }}{% endif %}</div>
+            <div class="small">{{ label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm p-4 mb-4">
+            <h5>Items</h5>
+            <table class="table">
+                <tbody>
+                {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.item_name }} &times; {{ item.quantity }}</td>
+                        <td class="text-end">₹{{ item.line_total }}</td>
+                    </tr>
+                    {% if item.special_instructions %}
+                    <tr><td colspan="2" class="text-muted small">Note: {{ item.special_instructions }}</td></tr>
+                    {% endif %}
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm p-4 mb-4">
+            <h5>Summary</h5>
+            <div class="d-flex justify-content-between"><span>Subtotal</span><span>₹{{ order.subtotal }}</span></div>
+            <div class="d-flex justify-content-between"><span>Tax</span><span>₹{{ order.tax }}</span></div>
+            <div class="d-flex justify-content-between"><span>Delivery</span><span>₹{{ order.delivery_fee }}</span></div>
+            {% if order.discount_amount %}
+            <div class="d-flex justify-content-between text-success"><span>Coupon ({{ order.coupon.code }})</span><span>-₹{{ order.discount_amount }}</span></div>
+            {% endif %}
+            <hr>
+            <div class="d-flex justify-content-between"><strong>Total</strong><strong>₹{{ order.total_price }}</strong></div>
+        </div>
+        <div class="card shadow-sm p-4">
+            <h5>Delivery Details</h5>
+            <p class="mb-1"><strong>Address:</strong> {{ order.delivery_address }}</p>
+            {% if order.delivery_instructions %}<p class="mb-0"><strong>Instructions:</strong> {{ order.delivery_instructions }}</p>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

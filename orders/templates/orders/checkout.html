@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout | GoFoodX{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-lg p-4">
+            <h2 class="text-center mb-4">🧾 Checkout</h2>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Delivery Address</label>
+                    <textarea name="delivery_address" class="form-control" rows="3" required>{{ delivery_address }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Delivery Instructions (optional)</label>
+                    <textarea name="delivery_instructions" class="form-control" rows="2" placeholder="e.g. ring the bell twice">{{ delivery_instructions }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Coupon Code (optional)</label>
+                    <div class="input-group">
+                        <input type="text" name="coupon_code" class="form-control text-uppercase" value="{{ coupon_code }}" placeholder="e.g. WELCOME10">
+                        <button type="submit" name="apply_coupon" value="1" class="btn btn-outline-warning">Apply</button>
+                    </div>
+                    {% if coupon_error %}
+                        <div class="text-danger small mt-1">{{ coupon_error }}</div>
+                    {% elif coupon %}
+                        <div class="text-success small mt-1">✓ '{{ coupon.code }}' applied — you saved ₹{{ discount }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Payment Method</label>
+                    <select name="payment_method" class="form-select" required>
+                        <option value="online" {% if payment_method == 'online' %}selected{% endif %}>Pay Online (Card / UPI)</option>
+                        <option value="cash" {% if payment_method == 'cash' %}selected{% endif %}>Cash on Delivery</option>
+                    </select>
+                </div>
+
+                <div class="card bg-light p-3 mb-4">
+                    <div class="d-flex justify-content-between"><span>Subtotal</span><strong>₹{{ subtotal }}</strong></div>
+                    <div class="d-flex justify-content-between"><span>Tax</span><strong>₹{{ tax }}</strong></div>
+                    <div class="d-flex justify-content-between"><span>Delivery Fee</span><strong>₹{{ delivery_fee }}</strong></div>
+                    {% if discount %}
+                    <div class="d-flex justify-content-between text-success"><span>Coupon Discount</span><strong>-₹{{ discount }}</strong></div>
+                    {% endif %}
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between"><h5>Total</h5><h5>₹{{ total }}</h5></div>
+                </div>
+
+                <button type="submit" name="place_order" value="1" class="btn btn-warning w-100">Place Order →</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+body {
+    background: #f8f9fa;
+}
+.menu-card img, .cart-item img {
+    height: 160px;
+    object-fit: cover;
+}
+.status-step {
+    text-align: center;
+    flex: 1;
+    position: relative;
+}
+.status-step .dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #dee2e6;
+    margin: 0 auto 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.8rem;
+}
+.status-step.complete .dot {
+    background: #198754;
+}
+.status-step.current .dot {
+    background: #e67e22;
+}
+.status-line {
+    position: absolute;
+    top: 14px;
+    left: -50%;
+    width: 100%;
+    height: 3px;
+    background: #dee2e6;
+    z-index: -1;
+}
+.status-step.complete .status-line {
+    background: #198754;
+}

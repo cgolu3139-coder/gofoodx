@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.name }} | GoFoodX{% endblock %}
+
+{% block content %}
+<div class="row g-5">
+    <div class="col-md-6">
+        {% if item.image %}
+            <img src="{{ item.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ item.name }}">
+        {% else %}
+            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height:300px;">
+                <span class="text-muted">No image available</span>
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <h1>{{ item.name }} {% if item.is_vegetarian %}<span class="badge bg-success">Veg</span>{% endif %}</h1>
+
+        {% if item.review_count %}
+        <p class="mb-1">⭐ {{ item.avg_rating|floatformat:1 }} <span class="text-muted">({{ item.review_count }} review{{ item.review_count|pluralize }})</span></p>
+        {% else %}
+        <p class="text-muted mb-1">No reviews yet — be the first!</p>
+        {% endif %}
+
+        <p class="text-muted">{{ item.description }}</p>
+        <p class="small text-muted">Prep time: ~{{ item.preparation_time }} min &bull; {{ item.category.name }}</p>
+        <h3 class="text-danger">₹{{ item.price }}</h3>
+
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'cart:add_to_cart' item.pk %}" class="mt-4">
+            {% csrf_token %}
+            <div class="row g-2 align-items-end">
+                <div class="col-4">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" name="quantity" value="1" min="1" class="form-control">
+                </div>
+                <div class="col-8">
+                    <label class="form-label">Special instructions</label>
+                    <input type="text" name="special_instructions" class="form-control" placeholder="e.g. no onions">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-warning w-100 mt-3">Add to Cart</button>
+        </form>
+        {% else %}
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-warning mt-4">Login to order</a>
+        {% endif %}
+    </div>
+</div>
+
+<hr class="my-5">
+
+<div class="row">
+    <div class="col-lg-6">
+        <h4 class="mb-3">Reviews</h4>
+        {% for review in reviews %}
+        <div class="border-bottom pb-3 mb-3">
+            <div class="d-flex justify-content-between">
+                <strong>{{ review.user.first_name|default:review.user.username }}</strong>
+                <span>{{ review.star_display }}</span>
+            </div>
+            {% if review.comment %}<p class="mb-1 text-muted">{{ review.comment }}</p>{% endif %}
+            <p class="small text-muted mb-0">{{ review.created_at|date:"d M Y" }}</p>
+        </div>
+        {% empty %}
+        <p class="text-muted">No reviews yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="col-lg-6">
+        {% if can_review %}
+        <div class="card shadow-sm p-4">
+            <h5 class="mb-3">{% if already_reviewed %}Update Your Review{% else %}Leave a Review{% endif %}</h5>
+            <form method="post" action="{% url 'reviews:submit_review' item.pk %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Rating</label>
+                    <select name="rating" class="form-select" required>
+                        <option value="">Choose a rating</option>
+                        {% for i in "12345" %}
+                        <option value="{{ i }}" {% if already_reviewed and already_reviewed.rating|stringformat:"s" == i %}selected{% endif %}>{{ i }} Star{{ i|pluralize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Comment (optional)</label>
+                    <textarea name="comment" class="form-control" rows="3">{% if already_reviewed %}{{ already_reviewed.comment }}{% endif %}</textarea>
+                </div>
+                <button type="submit" class="btn btn-warning w-100">{% if already_reviewed %}Update Review{% else %}Submit Review{% endif %}</button>
+            </form>
+        </div>
+        {% elif user.is_authenticated %}
+        <div class="alert alert-secondary">
+            You can review this dish once you've received it in a delivered order.
+        </div>
+        {% else %}
+        <div class="alert alert-secondary">
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}">Login</a> to leave a review after your order is delivered.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

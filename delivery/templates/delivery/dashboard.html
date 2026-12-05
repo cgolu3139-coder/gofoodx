@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Delivery Dashboard | GoFoodX{% endblock %}
+
+{% block content %}
+<h1 class="mb-1">🛵 Delivery Dashboard</h1>
+<p class="text-muted">Welcome, {{ profile.user.first_name|default:profile.user.username }}</p>
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-3 h-100">
+            <h5 class="mb-3">Available Orders <span class="badge bg-secondary">{{ available_orders|length }}</span></h5>
+            {% for order in available_orders %}
+            <div class="border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ order.order_number }}</strong>
+                    <span>₹{{ order.total_price }}</span>
+                </div>
+                <p class="small text-muted mb-2">{{ order.delivery_address|truncatechars:60 }}</p>
+                <form method="post" action="{% url 'delivery:accept_order' order.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-warning w-100">Accept & Deliver</button>
+                </form>
+            </div>
+            {% empty %}
+            <p class="text-muted">No orders ready for pickup right now.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-3 h-100">
+            <h5 class="mb-3">My Active Deliveries <span class="badge bg-warning text-dark">{{ my_deliveries|length }}</span></h5>
+            {% for order in my_deliveries %}
+            <div class="border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ order.order_number }}</strong>
+                    <span>₹{{ order.total_price }}</span>
+                </div>
+                <p class="small text-muted mb-1">{{ order.delivery_address }}</p>
+                {% if order.delivery_instructions %}<p class="small text-muted mb-2">Note: {{ order.delivery_instructions }}</p>{% endif %}
+                <p class="small mb-2">
+                    Payment:
+                    <span class="badge {% if order.payment_method == 'cash' %}bg-info text-dark{% else %}bg-success{% endif %}">
+                        {{ order.get_payment_method_display }}
+                    </span>
+                </p>
+                <form method="post" action="{% url 'delivery:mark_delivered' order.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-success w-100">Mark as Delivered</button>
+                </form>
+            </div>
+            {% empty %}
+            <p class="text-muted">Nothing in progress. Accept an order to get started.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm p-3 mt-4">
+    <h5 class="mb-3">Recently Completed</h5>
+    {% for order in completed_today %}
+    <div class="d-flex justify-content-between border-bottom py-2">
+        <span>{{ order.order_number }}</span>
+        <span class="text-muted small">{{ order.updated_at|date:"d M, H:i" }}</span>
+        <span>₹{{ order.total_price }}</span>
+    </div>
+    {% empty %}
+    <p class="text-muted mb-0">No completed deliveries yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

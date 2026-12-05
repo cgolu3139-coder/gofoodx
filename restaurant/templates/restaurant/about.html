@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}About | {{ info.name|default:"GoFoodX" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm p-4">
+            {% if info %}
+            <div class="d-flex align-items-center mb-3">
+                {% if info.logo %}
+                    <img src="{{ info.logo.url }}" style="height:60px; width:60px; object-fit:cover;" class="rounded me-3">
+                {% endif %}
+                <div>
+                    <h2 class="mb-0">{{ info.name }}</h2>
+                    {% if info.tagline %}<p class="text-muted mb-0">{{ info.tagline }}</p>{% endif %}
+                </div>
+            </div>
+
+            <p>
+                <span class="badge {% if info.is_open_now %}bg-success{% else %}bg-secondary{% endif %}">
+                    {% if info.is_open_now %}Open Now{% else %}Closed Now{% endif %}
+                </span>
+                <span class="text-muted small ms-2">Hours: {{ info.opens_at|time:"H:i" }} – {{ info.closes_at|time:"H:i" }}</span>
+            </p>
+
+            {% if info.address %}<p><strong>Address:</strong> {{ info.address }}</p>{% endif %}
+            {% if info.phone %}<p><strong>Phone:</strong> {{ info.phone }}</p>{% endif %}
+            {% if info.email %}<p><strong>Email:</strong> {{ info.email }}</p>{% endif %}
+            {% else %}
+            <p class="text-muted">Restaurant info hasn't been set up yet. Add it from /admin/ under "Restaurant Info".</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

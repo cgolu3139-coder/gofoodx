@@ -11,8 +11,8 @@
         <div class="card shadow-sm mb-3 cart-item">
             <div class="row g-0 align-items-center p-3">
                 <div class="col-3 col-md-2">
-                    {% if cart_item.menu_item.image %}
-                        <img src="{{ cart_item.menu_item.image.url }}" class="img-fluid rounded">
+                    {% if cart_item.menu_item.display_image %}
+                        <img src="{{ cart_item.menu_item.display_image }}" class="img-fluid rounded">
                     {% else %}
                         <div class="bg-light rounded" style="height:70px;"></div>
                     {% endif %}

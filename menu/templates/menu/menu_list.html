@@ -22,8 +22,8 @@
     {% for item in items %}
     <div class="col-sm-6 col-lg-4">
         <div class="card h-100 shadow-sm menu-card">
-            {% if item.image %}
-                <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}">
+            {% if item.display_image %}
+                <img src="{{ item.display_image }}" class="card-img-top" alt="{{ item.name }}">
             {% else %}
                 <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height:160px;">
                     <span class="text-muted">No image</span>

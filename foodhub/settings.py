@@ -48,6 +48,15 @@ INSTALLED_APPS = [
     'kitchen',
 ]
 
+# Cloudinary stores uploaded images (menu photos, logo) permanently. Render's
+# disk is wiped on every deploy, so without this, uploads disappear.
+# Active only when CLOUDINARY_URL is set (e.g. on Render); local dev is unchanged.
+CLOUDINARY_URL = os.environ.get("CLOUDINARY_URL", "")
+if CLOUDINARY_URL:
+    # Note: 'cloudinary_storage' is intentionally NOT in INSTALLED_APPS; its
+    # collectstatic override breaks on Django 5.1+. The storage class works without it.
+    INSTALLED_APPS.append('cloudinary')
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -109,6 +118,12 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / "media"
+
+if CLOUDINARY_URL:
+    STORAGES = {
+        "default": {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
